@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Juego 2D - Colisiones</title>
+    <link rel="icon" href="assets/favico.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* Estilos Generales */
+      /* ANTES */
+body {
+    font-family: 'Nunito', sans-serif;
+    background: url('assets/fondo.jpg') no-repeat center center fixed;
+    background-size: cover;
+    color: #ffffff;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* DESPUÉS — agrega cursor: */
+body {
+    font-family: 'Nunito', sans-serif;
+    background: url('assets/fondo.jpg') no-repeat center center fixed;
+    background-size: cover;
+    color: #ffffff;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23ffff00' stroke-width='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='10' stroke='%23ffff00' stroke-width='2'/%3E%3Cline x1='16' y1='22' x2='16' y2='30' stroke='%23ffff00' stroke-width='2'/%3E%3Cline x1='2' y1='16' x2='10' y2='16' stroke='%23ffff00' stroke-width='2'/%3E%3Cline x1='22' y1='16' x2='30' y2='16' stroke='%23ffff00' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23ffff00'/%3E%3C/svg%3E") 16 16, crosshair;
+
+}
+
+        /* Clase reutilizable para el efecto cristal (Glassmorphism) */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75); /* Fondo oscuro semitransparente */
+            backdrop-filter: blur(8px);         /* Difuminado del fondo */
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Cabecera */
+        .header {
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-weight: 900;
+            color: #4ade80; /* Un verde vibrante para el título */
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        /* Panel HUD (Contadores y Velocidad) */
+        .hud-box {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            transition: transform 0.2s;
+        }
+        .hud-box:hover {
+            transform: scale(1.02);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Botón de música mejorado */
+        .btn-musica {
+            font-weight: bold;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            height: 100%;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+        }
+
+        /* Instrucciones */
+        .instructions {
+            background: rgba(56, 189, 248, 0.15);
+            border-left: 5px solid #38bdf8;
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+        }
+
+        /* Contenedor del Canvas */
+        .game-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        /* Estilo del Canvas */
+       /* ANTES */
+canvas {
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+    border: 3px solid rgba(255, 255, 255, 0.2);
+    background-color: transparent;
+    max-width: 100%;
+    height: auto;
+}
+
+/* DESPUÉS — agrega cursor: */
+canvas {
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+    border: 3px solid rgba(255, 255, 255, 0.2);
+    background-color: transparent;
+    max-width: 100%;
+    height: auto;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23ff4444' stroke-width='2.5'/%3E%3Cline x1='16' y1='1' x2='16' y2='10' stroke='%23ff4444' stroke-width='2.5'/%3E%3Cline x1='16' y1='22' x2='16' y2='31' stroke='%23ff4444' stroke-width='2.5'/%3E%3Cline x1='1' y1='16' x2='10' y2='16' stroke='%23ff4444' stroke-width='2.5'/%3E%3Cline x1='22' y1='16' x2='31' y2='16' stroke='%23ff4444' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23ff4444'/%3E%3C/svg%3E") 16 16, crosshair;
+}
+
+        /* Footer */
+        .footer {
+            margin-top: auto; /* Empuja el footer al fondo */
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="container">
+    <div class="glass-panel p-4 my-4">
+        
+        <header class="header text-center">
+    <img src="assets/objeto.png" alt="Logo del juego" width="60" class="mb-2">
+    <h1>🎮 Chaos 2D Arena</h1>
+    <p class="fs-5">¡Atrapa los objetos y evita el caos!</p>
+</header>
+
+        <div class="row mb-4 text-center g-3">
+            <div class="col-md-4">
+                <div class="hud-box">
+                    <span class="me-2">🧮</span> Clics: <span id="contador" class="ms-2 text-warning">0</span>
+                </div>
+            </div>
+
+     <div class="col-md-4">
+    <div class="hud-box" onclick="cambiarVelocidad()" style="cursor: pointer;" title="Haz clic para cambiar la velocidad">
+        <span class="me-2">⚡</span> Velocidad: <span id="texto-velocidad" class="ms-2 text-info">Normal</span>
+    </div>
+</div>
+
+            <div class="col-md-4">
+                <button class="btn btn-danger w-100 btn-musica" onclick="toggleMusica()">
+                    🔊 Música ON/OFF
+                </button>
+            </div>
+        </div>
+
+        <div class="instructions mb-4 text-center">
+            <b>Instrucciones:</b> Haz clic sobre los objetos para eliminarlos. ¡Se regeneran automáticamente!
+        </div>
+
+        <div class="game-container">
+            <canvas id="canvas" width="800" height="500"></canvas>
+        </div>
+        <div id="mensaje-victoria" style="display:none; text-align:center; margin-top:20px;">
+    <div style="
+        background: rgba(74, 222, 128, 0.2);
+        border: 2px solid #4ade80;
+        border-radius: 16px;
+        padding: 20px 30px;
+        font-size: 1.8rem;
+        font-weight: 900;
+        color: #4ade80;
+        text-shadow: 2px 2px 0px #000;
+        animation: fadeIn 0.5s ease;
+    ">
+        🏆 ¡Felicidades, la sala está limpia!
+    </div>
+</div>
+
+<style>
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to   { opacity: 1; transform: scale(1); }
+}
+</style>
+    </div>
+</main>
+
+    <footer class="footer text-center p-3 glass-panel mx-auto mb-3" style="max-width: 300px;">
+    <p class="m-0 fw-bold">👨‍💻 Créditos:</p>
+    <p class="m-0 small">Pérez Fernández Luis Raúl - No. Control: 23200877 </p>
+    <p class="m-0 small">Islas Montiel Jose Sebastian - No. Control: 23200849 </p>
+</footer>
+
+
+<audio id="musica" src="assets/musica.mp3" loop></audio>
+
+<script src="script.js"></script>
+
+</body>
+</html>
